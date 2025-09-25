@@ -52,7 +52,7 @@ function getFileURL(filename, type) {
 }
 
 
-async function setMetadata(file, filePath) {
+async function setMetadata(file, filePath,res) {
   const file_name = file.filename;           // stored filename
   const orginal_name = file.originalname;    // original filename
   const file_size = file.size;
@@ -71,8 +71,10 @@ async function setMetadata(file, filePath) {
     (file_name, orginal_name, file_size, file_path, file_type) 
     VALUES (?, ?, ?, ?, ?)
   `;
-  await db.execute(sql, [file_name, orginal_name, file_size, relativePath, file_type]);
-
+  const [rows] = await db.execute(sql, [file_name, orginal_name, file_size, relativePath, file_type]);
+  
+  const mediaId = rows.insertId;
+  res.json({ message: 'Uploaded', mediaId: mediaId });
   console.log('Metadata saved:', { file_name, orginal_name, file_size, relativePath, file_type });
 }
 

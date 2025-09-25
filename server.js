@@ -1,4 +1,4 @@
-
+require('dotenv').config();
 const express  =require('express');
 const fs = require('fs');
 const pool = require('./config/mysql_config');
@@ -10,7 +10,7 @@ const app = express();
 const port = 3007;
 
 
-const JWT_SECRET = 'secret';
+const JWT_SECRET = process.env.ACCESS_TOKEN_SECRET;
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -25,23 +25,37 @@ pool.getConnection((err,connection)=>{
 function authenticateToken(req, res, next) {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
-    if (!token) return res.sendStatus(401);
+        console.log(token);
+
+    if (!token){
+        console.log("no token");
+         return res.sendStatus(401);}
 
     jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) return res.sendStatus(403);
+        if (err) {
+            console.log(err);
+            return res.sendStatus(403);}
         req.user = user;
         next();
     });
 }
 
 app.use("/auth",  require("./routes/auth"));
+app.use("/product", authenticateToken, require("./routes/product"));
 app.use("/run",authenticateToken, require("./routes/query"));
 app.use("/run",authenticateToken, require("./routes/cmd"));
 app.use("/file", require("./routes/media"));
 app.use("/file", require("./routes/documents"));
 app.use("/admin",authenticateToken, require("./routes/admin"));
 app.get("/", (req, res) => res.send("Hello World"));
+app.post("/test/msg",authenticateToken ,(req, res) => 
+ {
+    const msg = req.body;
+    console.log(msg);
+    
 
+ }
+);
 
 
 app.listen(port,()=>console.log(`server started at ${port}`));

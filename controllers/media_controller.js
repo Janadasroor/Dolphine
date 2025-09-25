@@ -22,7 +22,8 @@ try {
     const newPath = path.join(__dirname, '../public/images', file.filename);
    await  storage.moveFile(file.path, newPath);
     const url = storage.getFileURL(file.filename, 'image');
-    res.send(`Uploaded! <a href="${url}" target="_blank">View Image</a>`);
+    await storage.setMetadata(file,newPath,res);
+  //  res.send(`Uploaded! <a href="${url}" target="_blank">View Image</a>`);
   } catch (err) {
     res.status(400).send(err.message);
   }
@@ -33,8 +34,8 @@ exports.uploadVideo =async (req, res) => {
     const newPath = path.join(__dirname, '../public/videos', file.filename);
      await  storage.moveFile(file.path, newPath);
       const url = storage.getFileURL(file.filename, 'video');
-      await storage.setMetadata(file,newPath);
-      res.send(`Uploaded! <a href="${url}" target="_blank">View Video</a>`);
+      await storage.setMetadata(file,newPath,res);
+     // res.send(`Uploaded! <a href="${url}" target="_blank">View Video</a>`);
 
 };
 exports.deleteFile =async (req, res) => {

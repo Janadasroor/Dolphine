@@ -2,7 +2,7 @@
 -- You should create these tables in your MySQL database 
 CREATE TABLE admins (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(100) NOT NULL UNIQUE,
+  email  VARCHAR(100) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL
 );
 
@@ -33,3 +33,19 @@ CREATE TABLE media (
   file_path VARCHAR(255) ,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE product (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(10,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE product_media (
+    product_id INT NOT NULL,
+    media_id INT NOT NULL,
+    PRIMARY KEY (product_id, media_id),
+    FOREIGN KEY (product_id) REFERENCES product(id) ON DELETE CASCADE,
+    FOREIGN KEY (media_id) REFERENCES media(id) ON DELETE CASCADE
+);
+
